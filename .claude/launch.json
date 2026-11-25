@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "fnm env --use-on-cd | Out-String | Invoke-Expression; npm --prefix apps/web run dev"],
+      "port": 3000
+    }
+  ]
+}

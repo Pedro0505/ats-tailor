@@ -1,0 +1,33 @@
+% Warm-up document (fictitious data): Portuguese, geometry, lmodern, xcolor, tabularx grid.
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.4cm,bottom=1.4cm,left=1.6cm,right=1.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{array}
+\pagestyle{empty}
+\definecolor{primary}{RGB}{35, 55, 75}
+\hypersetup{colorlinks=true, urlcolor=primary, linkcolor=primary}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1pt}
+\titleformat{\section}{\large\bfseries\color{primary}}{}{0em}{}[\vspace{-0.5em}\rule{\textwidth}{0.5pt}]
+\begin{document}
+\begin{center}
+  {\LARGE \textbf{Maria Exemplo}}\\[4pt]
+  Recife -- Pernambuco \quad | \quad \href{mailto:m@exemplo.com}{m@exemplo.com}
+\end{center}
+\section*{Experiência Profissional}
+\textbf{Empresa} \hfill \textbf{2018 -- Presente}\\
+\begin{itemize}
+  \item Atendimento, organização, autorizações e informações — ç ã õ é ê í ó ú.
+\end{itemize}
+\section*{Competências}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\textbullet\ Atendimento ao público & \textbullet\ Rotinas administrativas \\
+\end{tabularx}
+\end{document}

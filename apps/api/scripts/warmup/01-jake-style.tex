@@ -1,0 +1,47 @@
+% Warm-up document (fictitious data). Same packages as the app's sample résumé / Jake's template.
+\ifdefined\pdfglyphtounicode\else\def\pdfglyphtounicode#1#2{}\fi\ifdefined\pdfgentounicode\else\newcount\pdfgentounicode\fi
+\documentclass[letterpaper,11pt]{article}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\titleformat{\section}{\vspace{-4pt}\scshape\raggedright\large}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+\newcommand{\resumeItem}[1]{\item\small{#1 \vspace{-2pt}}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\begin{document}
+\begin{center}
+  \textbf{\Huge \scshape Fulano de Tal} \\ \vspace{1pt}
+  \small 123-456-7890 $|$ \href{mailto:x@example.com}{\underline{x@example.com}}
+\end{center}
+\section{Experience}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \resumeSubheading{Acme}{2020 -- 2023}{Engineer}{Remote}
+  \begin{itemize}
+    \resumeItem{Built things with \textbf{TypeScript} — ação, informação, café}
+  \end{itemize}
+\end{itemize}
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{\textbf{Languages}{: Java, Python, C/C++, SQL}}}
+\end{itemize}
+\end{document}

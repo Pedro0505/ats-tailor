@@ -1,0 +1,95 @@
+# Deploys the API (apps/api) to Vercel.
+#   - pull request touching apps/api → preview deployment (URL in the job summary)
+#   - push to main touching apps/api → production deployment
+#
+# The build runs here on the GitHub runner (Linux x64) with `vercel build`, which also
+# downloads Tectonic and warms its package cache (scripts/vendor-tectonic.mjs); the result is
+# uploaded with `vercel deploy --prebuilt`.
+#
+# Required repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID_API
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/api/**', '.github/workflows/deploy-api.yml']
+  pull_request:
+    paths: ['apps/api/**', '.github/workflows/deploy-api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
+  # tip: replace with a fixed version (vercel@X.Y.Z) so a new CLI release can't change deploys silently
+  VERCEL_CLI: vercel@latest
+  IS_PROD: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.build.json
+      - run: npm test
+
+  deploy:
+    name: Deploy to Vercel
+    needs: test
+    # forks don't get secrets: skip instead of failing
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'api-production' || 'api-preview' }}
+      url: ${{ steps.deploy.outputs.url }}
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache Tectonic packages
+        uses: actions/cache@v4
+        with:
+          path: apps/api/vendor
+          key: tectonic-${{ runner.os }}-${{ hashFiles('apps/api/scripts/vendor-tectonic.mjs', 'apps/api/scripts/warmup/**') }}
+
+      - name: Pull Vercel settings
+        run: npx --yes ${{ env.VERCEL_CLI }} pull --yes --environment=${{ env.IS_PROD == 'true' && 'production' || 'preview' }} --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build (Nest + Tectonic)
+        run: npx --yes ${{ env.VERCEL_CLI }} build ${{ env.IS_PROD == 'true' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(npx --yes ${{ env.VERCEL_CLI }} deploy --prebuilt ${{ env.IS_PROD == 'true' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### API deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # production only: preview URLs are usually behind Vercel's Deployment Protection (401)
+      - name: Smoke test
+        if: env.IS_PROD == 'true'
+        run: |
+          set -e
+          curl -fsS "${{ steps.deploy.outputs.url }}/sample" -o /dev/null
+          curl -fsS "${{ steps.deploy.outputs.url }}/compile/status" | tee -a "$GITHUB_STEP_SUMMARY"

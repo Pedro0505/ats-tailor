@@ -1,0 +1,15 @@
+node_modules/
+.vercel/
+.env*
+!.env.example
+
+# app outputs (each app also has its own .gitignore)
+apps/api/dist/
+apps/api/vendor/
+apps/api/data/
+apps/web/.next/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
