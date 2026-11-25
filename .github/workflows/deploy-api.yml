@@ -27,8 +27,8 @@ concurrency:
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
-  # tip: replace with a fixed version (vercel@X.Y.Z) so a new CLI release can't change deploys silently
-  VERCEL_CLI: vercel@latest
+  # pinned so a new CLI release cannot change deploys silently; bump deliberately
+  VERCEL_CLI: vercel@67.0.0
   IS_PROD: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
 jobs:
